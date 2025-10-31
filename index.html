@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tasca do Ti’Marquins — Receitas</title>
+  <meta name="description" content="Coleção de receitas da Tasca do Ti’Marquins com pesquisa, filtros e página de detalhe — pronto para GitHub Pages." />
+  <style>
+    :root{--bg:#0f1115;--card:#171923;--muted:#8b90a1;--text:#e6e8ee;--accent:#6ee7b7;--acc2:#93c5fd;--ring:#3b82f6;}
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:1100px;margin:auto;padding:24px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:8px 0 16px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--acc2),var(--accent));box-shadow:0 6px 18px rgba(59,130,246,.35)}
+    h1{font-size:clamp(22px,3vw,28px);margin:0}
+    .muted{color:var(--muted)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{background:#232635;border:1px solid #2b3042;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}
+    .btn:hover{border-color:#3a4158}
+    .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:stretch;margin:8px 0 18px}
+    @media (max-width:860px){.hero{grid-template-columns:1fr}}
+    .panel{background:linear-gradient(180deg,#121520,#0e1017);border:1px solid #22263a;border-radius:16px;padding:16px}
+    .panel h2{margin:0 0 6px;font-size:20px}
+    .search{display:flex;gap:10px}
+    .input{flex:1;background:#0e1017;border:1px solid #23283f;color:var(--text);padding:12px 14px;border-radius:12px;outline:none}
+    .input:focus{border-color:var(--ring);box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tag{padding:6px 10px;border-radius:999px;background:#1b1f2e;border:1px solid #2a2f44;cursor:pointer}
+    .tag.active{background:linear-gradient(135deg,#1e2232,#18202e);border-color:#3b82f6;color:#cfe3ff}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    @media (max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:640px){.grid{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,#121520,#0f121b);border:1px solid #20253a;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+    .thumb{aspect-ratio:16/10;background:#0a0c12;object-fit:cover;width:100%}
+    .card-body{padding:14px;display:flex;flex-direction:column;gap:8px}
+    .chip{font-size:12px;color:#cfe3ff;background:#152038;border:1px solid #25304a;padding:4px 8px;border-radius:999px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .meta{font-size:13px;color:var(--muted)}
+    .link{display:inline-flex;gap:8px;align-items:center;color:#d7fff1}
+    .link svg{opacity:.9}
+    footer{color:var(--muted);text-align:center;margin:24px 0}
+    dialog{border:none;border-radius:16px;max-width:900px;width:96vw;background:#0f121a;color:var(--text);padding:0;box-shadow:0 20px 70px rgba(0,0,0,.6)}
+    dialog::backdrop{background:rgba(0,0,0,.65)}
+    .sheet{display:grid;grid-template-columns:1fr 1fr}
+    @media (max-width:900px){.sheet{grid-template-columns:1fr}}
+    .sheet .media{background:#0a0d14}
+    .media img{width:100%;height:100%;object-fit:cover}
+    .sheet .content{padding:18px}
+    .content h3{margin:0 0 6px;font-size:22px}
+    .close{position:absolute;top:8px;right:8px;background:#1a1f2e;border:1px solid #2a3148;border-radius:10px;padding:6px 9px;cursor:pointer}
+    .pill{display:inline-block;margin:2px 6px 2px 0;padding:6px 10px;border-radius:999px;background:#162033;border:1px solid #27364f;font-size:12px}
+    ol,ul{margin:8px 0 0 20px}
+    .empty{padding:18px;border:1px dashed #2a3148;border-radius:12px;color:#aab0bf}
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{padding:8px 12px;border:1px solid #2b3042;border-radius:10px;background:#1a1e2c}
+    nav a.active{border-color:#3b82f6}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Tasca do Ti’Marquins</h1>
+          <div class="muted" style="font-size:13px">Blog → Site estático (GitHub Pages)</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="exportBtn" title="Exportar receitas em JSON">Exportar JSON</button>
+        <a class="btn" href="#" id="howLink">Como publicar</a>
+      </div>
+    </header>
+
+    <nav>
+      <a href="#" data-view="home" class="active">Receitas</a>
+      <a href="#" data-view="about">Sobre</a>
+      <a href="#" data-view="cats">Categorias</a>
+    </nav>
+
+    <section class="hero" id="homeHero">
+      <div class="panel">
+        <h2>Pesquisar</h2>
+        <div class="search" role="search">
+          <label class="sr-only" for="q">Pesquisar receitas</label>
+          <input id="q" class="input" placeholder="Ex.: bacalhau, bolo de chocolate, sem glúten…" />
+          <button class="btn" id="clearBtn">Limpar</button>
+        </div>
+        <div class="tags" id="tags"></div>
+      </div>
+      <div class="panel">
+        <h2>Importar do teu blog</h2>
+        <p class="muted">Cole links do blog (um por linha) ou texto com ingredientes/passos; o site tenta extrair automaticamente.</p>
+        <textarea id="importBox" class="input" style="min-height:120px"></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button class="btn" id="importBtn">Adicionar ao site</button>
+          <button class="btn" id="sampleBtn">Carregar exemplos</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="grid" aria-live="polite"></section>
+    <div id="empty" class="empty" style="display:none">Sem resultados. Tente outras palavras‑chave ou limpe os filtros.</div>
+
+    <section id="about" class="panel" style="display:none;margin-top:18px">
+      <h2>Sobre a Tasca</h2>
+      <p>A Tasca do Ti’Marquins nasceu como um blog de receitas caseiras, juntando tradição portuguesa e criatividade familiar. Mantemos o espírito de partilha e boa comida — agora num formato moderno e rápido de consultar.</p>
+      <p class="muted">Podes editar este texto diretamente no ficheiro <code>index.html</code> (procura pela secção <strong>#about</strong>).</p>
+    </section>
+
+    <section id="catsView" class="panel" style="display:none;margin-top:18px">
+      <h2>Categorias</h2>
+      <div id="catLinks" class="tags"></div>
+      <div id="catResults" class="grid" style="margin-top:12px"></div>
+    </section>
+
+    <footer>© <span id="year"></span> — Tasca do Ti’Marquins. Hospede grátis no GitHub Pages.</footer>
+  </div>
+
+  <!-- Modal Detalhe -->
+  <dialog id="recipeModal">
+    <button class="close" id="closeModal" aria-label="Fechar">✕</button>
+    <div class="sheet">
+      <div class="media"><img id="mImg" alt="" /></div>
+      <div class="content">
+        <h3 id="mTitle"></h3>
+        <div class="row" style="gap:12px;margin:4px 0 10px">
+          <span class="chip" id="mTimes"></span>
+          <span class="chip" id="mServes"></span>
+        </div>
+        <div id="mTags" class="row"></div>
+        <h4>Ingredientes</h4>
+        <ul id="mIngr"></ul>
+        <h4>Passos</h4>
+        <ol id="mSteps"></ol>
+        <p class="muted" id="mSource"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // ========= Dados =========
+    const recipes = [
+      {title:"Açorda de Camarão à Ti'Marquins",slug:"acorda-de-camarao-ti-marquins",image:"",prep:20,cook:30,serves:4,tags:["açorda","camarão","marisco","tradicional"],ingredients:["800 g camarão 40/60","5 carcaças de pão","1 molho de coentros","5 dentes de alho","50 ml vinho branco","Sal, pimenta branca e preta","Azeite","4 ovos (opcional)"],steps:["Demolhar o pão ~1 h.","Cozer camarão; reservar caldo; descascar e ferver cabeças/cascas 10 min.","Refogar alho em azeite; juntar pão espremido e vinho; ir juntando caldo até cremoso.","Retificar sal e pimentas; juntar coentros; servir com camarões e ovo cru a incorporar."],source:"https://tascadotimarquins.blogspot.com/2012/12/acorda-de-camarao-timarquins.html"},
+      {title:"Carne Guisada à Ti'Marquins",slug:"carne-guisada-ti-marquins",image:"",prep:20,cook:30,serves:6,tags:["carne","guisado","panela de pressão"],ingredients:["1 kg carne para guisar","1 osso buco","1/2 chouriço","100 g bacon","1 kg batata","400 g ervilhas+cenas","2 cebolas","3 dentes de alho","200 ml polpa tomate","150 ml vinho branco + 220 ml água","Mostarda, molho inglês, pimenta da terra","Caldo de carne, cravinhos, piri‑piri","Louro, azeite, banha (opcional)","Sal, pimentas"],steps:["Refogar cebola, alho, tomate e louro.","Juntar carnes, temperos, vinho e água; fechar panela 20 min após vapor.","Abrir, juntar batata e mistura de legumes; cozer 8–10 min.","Cortar chouriço/bacon/osso; voltar ao tacho e servir."],source:"https://tascadotimarquins.blogspot.com/2012/12/carne-guisada-timarquins.html"},
+      {title:"Risotto de Camarão à Ti'Marquins",slug:"risotto-de-camarao-ti-marquins",image:"",prep:15,cook:30,serves:4,tags:["risotto","camarão","marisco"],ingredients:["800 g camarão","400 g arroz arbóreo","1 cebola","2 dentes de alho","60 g manteiga","200 ml vinho branco","Queijo parmesão","Sal, pimenta preta","Azeite"],steps:["Cozer camarões e reservar caldo; descascar.","Refogar cebola/alho; fritar arroz; juntar vinho aos poucos.","Acrescentar caldo quente concha a concha, mexendo sempre.","Juntar camarões, manteiga; ajustar tempero e servir com queijo/ervas."],source:"https://tascadotimarquins.blogspot.com/2012/12/risotto-de-camarao-timarquins.html"},
+      {title:"Bifes à Marquingália (da Portugália à Ti'Marquins)",slug:"bifes-a-marquingalia",image:"",prep:15,cook:15,serves:4,tags:["carne","bifes","molho"],ingredients:["4 bifes de vazia (ou 8 pequenos)","4–5 dentes de alho","200 ml creme de soja/natas","~125 g manteiga","1 cerveja (33 cl)","1/2 cálice whisky","1 c. chá mostarda","1 chávena café de cevada","Sal grosso"],steps:["Temperar bifes com alho e sal; fritar rapidamente e reservar.","Na gordura, ferver cerveja+whisky; baixar lume e juntar creme, cevada e mostarda.","Ajustar sal; engrossar ligeiro; voltar os bifes ao molho e servir com batata frita/ovo."],source:"https://tascadotimarquins.blogspot.com/2012/11/bifes-marquingalia-da-portugalia.html"},
+      {title:"Sandes de Panado à Ti'Marquins",slug:"sandes-de-panado-ti-marquins",image:"",prep:5,cook:0,serves:2,tags:["sandes","frango","restos"],ingredients:["2 pães d'água","2 panados do dia anterior","2 fatias de queijo","2 folhas de alface"],steps:["Aquecer ligeiro os panados.","Abrir os pães sem separar.","Montar: panado + queijo + alface; fechar e servir."],source:"https://tascadotimarquins.blogspot.com/2012/11/sandes-de-panado-timarquins.html"},
+      {title:"Panados de Frango à Ti'Marquins",slug:"panados-de-frango-ti-marquins",image:"",prep:30,cook:20,serves:4,tags:["frango","panados","massa"],ingredients:["800–900 g bifes de frango","Alho em pó, pimenta da terra","Sal, pimentas","Mostarda, sumo de limão","Pão multicereais + tomilho/orégãos/manjericão","Farinha, ovos, óleo para fritar","Para o esparguete: polpa tomate, alho, knorr, cebolinho, colorau, piri‑piri, louro"],steps:["Marinar frango com especiarias, mostarda e limão; panar em farinha/ovos/pão aromático e fritar.","Fazer esparguete de tomate: refogar, juntar polpa e temperos, água e cozer; servir com legumes."],source:"https://tascadotimarquins.blogspot.com/2012/11/panados-de-frango-timarquins.html"},
+      {title:"Almôndegas Salsichadas à Ti'Marquins",slug:"almondegas-salsichadas-ti-marquins",image:"",prep:25,cook:30,serves:6,tags:["carne","almondegas","salsichas"],ingredients:["1 kg carne de vaca moída","1/3 chouriço","3 ovos","1 carcaça demolhada","1 lata salsichas de aperitivo","Cebola, alho, cebolinho","Pimenta da terra","2 caldos","100 ml vinho branco","Farinha","Pimenta branca e preta, noz-moscada","Molho inglês, louro","Tomate triturado, água"],steps:["Misturar carne com ovos, pão, chouriço, cebolinho, pimentas e noz-moscada.","Enrolar bolinhas com uma salsicha dentro; passar por farinha e levar ao forno até dourar.","Fazer molho de tomate com refogado, vinho, caldos; triturar; juntar louro e ferver.","Juntar almôndegas ao molho e cozinhar ~20 min; servir com esparguete/pimentos padron."],source:"https://tascadotimarquins.blogspot.com/2012/11/almondegas-salsichadas-timarquins.html"},
+      {title:"Lombo de Porco com Queijo à Ti'Marquins",slug:"lombo-de-porco-com-queijo-ti-marquins",image:"",prep:25,cook:50,serves:6,tags:["carne","lombo de porco","queijo","forno"],ingredients:["1,2 kg lombo de porco","1,2 kg batata em cubos","300 g queijo flamengo","150 g bacon","Alho, pimenta da terra, salsa, tomilho","Vinho branco, limão","Açafrão, colorau","Óleo/banha","Cerveja"],steps:["Temperar e selar o lombo com especiarias, ervas e gorduras; ir regando com cerveja/água.","Cortar o lombo em fatias, alternar com queijo em travessa com batatas; regar com molho.","Levar ao forno 200–220ºC ~20–25 min até derreter e dourar."],source:"https://tascadotimarquins.blogspot.com/2012/11/lombo-de-porco-com-queijo-timarquins.html"},
+      {title:"Tarte de Limão à Ti'Marquins",slug:"tarte-de-limao-ti-marquins",image:"",prep:20,cook:25,serves:10,tags:["doces","tarte","limão","leite condensado"],ingredients:["300 g bolacha Maria","180 g manteiga","3 ovos (separados)","Sumo de 2 limões (ou 3 pequenos)","1 lata leite condensado","Açúcar e canela para polvilhar"],steps:["Base: misturar bolacha moída e manteiga; forrar tarteira e refrigerar.","Recheio: gemas+leite condensado+sumo; verter e levar 10 min a 200ºC; polvilhar canela.","Cobertura: claras em castelo com açúcar; levar 10–15 min a 200ºC até dourar."],source:"https://tascadotimarquins.blogspot.com/2012/11/tarte-de-limao-timarquins.html"},
+      {title:"Queijadas de Leite à Ti'Marquins",slug:"queijadas-de-leite-ti-marquins",image:"",prep:10,cook:20,serves:20,tags:["doces","queijadas","leite"],ingredients:["500 ml leite gordo","3 ovos","450 g açúcar","125 g farinha s/ fermento","70 g manteiga","Aroma baunilha","Canela para polvilhar"],steps:["Bater todos os ingredientes.","Untar formas; encher e levar a 230–240ºC até bem loiras.","Desenformar, polvilhar canela (opcional amêndoa ralada antes de ir ao forno)."],source:"https://tascadotimarquins.blogspot.com/2012/11/queijadas-de-leite-timarquins.html"},
+      {title:"Empadão de carne à Ti'Marquins",slug:"empadao-de-carne-ti-marquins",image:"",prep:25,cook:35,serves:6,tags:["carne","empadão","forno"],ingredients:["Carne da lasanha (ou igual receita)","1,5 kg batata","500 ml leite","80 g manteiga","Cebolinho","Pão ralado","3/4 chouriço","Azeitonas pretas","Pimenta da terra","Noz‑moscada, sal, pimenta"],steps:["Preparar puré (batata+leite+manteiga+tempero).","Montar travessa: camada de puré, carne, cebolinho; cobrir com puré.","Decorar com pão ralado, azeitonas, chouriço e pimenta da terra; forno 200–220ºC 20–35 min."],source:"https://tascadotimarquins.blogspot.com/2012/11/empadao-de-carne-timarquins.html"},
+      {title:"Bolo de Iogurte à Ti'Marquins",slug:"bolo-de-iogurte-ti-marquins",image:"",prep:10,cook:60,serves:12,tags:["bolos","iogurte","doces"],ingredients:["2 iogurtes aroma ananás","4 medidas farinha c/ fermento","4 medidas açúcar","1 medida óleo","5 ovos","1 c. chá fermento"],steps:["Misturar tudo até fazer bolhas; verter em forma untada.","Forno 190ºC ~60 min; testar com palito; ajustar mais 10 min se necessário."],source:"https://tascadotimarquins.blogspot.com/2012/11/bolo-de-iogurte-timarquins.html"},
+      {title:"Lasanha à Ti’Marquins",slug:"lasanha-ti-marquins",image:"",prep:30,cook:45,serves:6,tags:["massa","carne","forno"],ingredients:["1 kg carne picada","1/3 chouriço","500 ml polpa de tomate","Cebola, alho, alho‑francês","Cenoura em cubos","Cogumelos","Vinho branco","Pimenta da terra, molho inglês, caldos","Salsa, orégãos, louro","Placas de lasanha","Queijo ralado","Molho bechamel"],steps:["Refogar base com legumes e enchidos; juntar carne e temperos; cozinhar 15–20 min.","Fazer bechamel (ou usar pronto).","Montar camadas de carne/queijo/placas; cobrir com bechamel e queijos; forno 200ºC ~30 min."],source:"https://tascadotimarquins.blogspot.com/2012/11/lasanha-timarquins.html"},
+      {title:"Bifanas bêbedas do Porto à Ti'Marquins",slug:"bifanas-bebedas-do-porto-ti-marquins",image:"",prep:15,cook:30,serves:6,tags:["carne","petisco","sandes"],ingredients:["1,5 kg bifanas em tiras","300 ml vinho branco","33 cl cerveja","Molho inglês, ketchup, mostarda","Alho picado","Pimentão doce","Pimentas branca e preta","Pimenta da terra","Piri‑piri","Banha, azeite, óleo","Louro","Sal","Whisky, vinho do Porto","1 limão"],steps:["Refogar alho no azeite/óleo/banha com louro e pimentas.","Juntar vinho, cerveja, molho inglês, whisky, vinho do Porto e sal; levantar fervura.","Adicionar carne e sumo de limão; cozinhar ~30 min; ajustar mostarda/ketchup e reduzir.","Servir em pão ou com puré/arroz."],source:"https://tascadotimarquins.blogspot.com/2012/11/bifanas-bebedas-do-porto-timarquins.html"},
+      {title:"Bolo de chocolate à Ti'Marquins",slug:"bolo-de-chocolate-ti-marquins",image:"",prep:10,cook:60,serves:12,tags:["bolos","chocolate","doces"],ingredients:["200 g chocolate em pó (ou tablete 200 g)","2 chávenas farinha c/ fermento","2,5 chávenas açúcar","1 c. chá fermento","1 chávena óleo","1 chávena água morna","6 ovos"],steps:["Bater tudo; verter em forma untada.","Forno 185ºC ~60 min (não abrir antes); testar e acrescentar 10 min se necessário."],source:"https://tascadotimarquins.blogspot.com/2012/11/bolo-de-chocolate-timarquins.html"}
+    ];
+
+    // ========= Estado =========
+    let state = { q:"", tag:null };
+
+    // ========= Utilidades =========
+    const el = (sel)=>document.querySelector(sel);
+    const esc = (s)=>s.replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+    function slugify(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");}
+
+    // ========= Navegação simples (Sem frameworks) =========
+    const navLinks = document.querySelectorAll("nav a");
+    function setView(view){
+      navLinks.forEach(a=>a.classList.toggle("active", a.dataset.view===view));
+      el("#homeHero").style.display = view==="home"?"grid":"none";
+      el("#results").style.display  = view==="home"?"grid":"none";
+      el("#empty").style.display    = view==="home"?"block":"none"; // hidden by render
+      el("#about").style.display    = view==="about"?"block":"none";
+      el("#catsView").style.display = view==="cats"?"block":"none";
+      if(view==="cats") renderCategories();
+    }
+    navLinks.forEach(a=>a.addEventListener("click", (e)=>{e.preventDefault(); setView(a.dataset.view);}));
+
+    // ========= Render Tags =========
+    function renderTags(){
+      const all = [...new Set(recipes.flatMap(r=>r.tags))].sort();
+      const box = el('#tags');
+      box.innerHTML = '<button class="tag'+(state.tag?"":" active")+'" data-tag="">Todas</button>' +
+        all.map(t=>`<button class="tag ${state.tag===t?"active":""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("");
+      box.querySelectorAll('.tag').forEach(b=>b.onclick=()=>{state.tag=b.dataset.tag||null;filterAndRender();history.replaceState({}, "", "#");});
+    }
+
+    // ========= Render Lista =========
+    function filterAndRender(){
+      const q = state.q.trim().toLowerCase();
+      const list = recipes.filter(r=>{
+        const inText = (r.title+" "+r.tags.join(" ")+" "+(r.ingredients||[]).join(" ")+" "+(r.steps||[]).join(" ")).toLowerCase();
+        const okQ = !q || inText.includes(q);
+        const okT = !state.tag || r.tags.includes(state.tag);
+        return okQ && okT;
+      });
+      const grid = el('#results');
+      grid.innerHTML = list.map(r=>card(r)).join("");
+      el('#empty').style.display = list.length?"none":"block";
+      grid.querySelectorAll('.open').forEach(a=>a.onclick=e=>{e.preventDefault();openModal(a.dataset.slug)});
+    }
+
+    function card(r){
+      return `
+      <article class="card">
+        <img class="thumb" src="${esc(r.image||'')}" alt="${esc(r.title)}" />
+        <div class="card-body">
+          <div class="row">
+            ${r.tags.slice(0,2).map(t=>`<span class="chip">${esc(t)}</span>`).join("")}
+          </div>
+          <h3 style="margin:6px 0 4px;font-size:18px">${esc(r.title)}</h3>
+          <div class="meta">⏱️ ${r.prep+r.cook} min • 👥 ${r.serves}</div>
+          <a class="link open" href="#${esc(r.slug)}" data-slug="${esc(r.slug)}" aria-label="Abrir ${esc(r.title)}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Ver receita
+          </a>
+        </div>
+      </article>`;
+    }
+
+    // ========= Modal =========
+    const modal = el('#recipeModal');
+    function openModal(slug){
+      const r = recipes.find(x=>x.slug===slug);
+      if(!r) return;
+      el('#mImg').src = r.image||"";
+      el('#mImg').alt = r.title;
+      el('#mTitle').textContent = r.title;
+      el('#mTimes').textContent = `⏱️ ${r.prep+r.cook} min`;
+      el('#mServes').textContent = `👥 ${r.serves}`;
+      el('#mTags').innerHTML = r.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("");
+      el('#mIngr').innerHTML = (r.ingredients||[]).map(i=>`<li>${esc(i)}</li>`).join("");
+      el('#mSteps').innerHTML = (r.steps||[]).map(s=>`<li>${esc(s)}</li>`).join("");
+      el('#mSource').innerHTML = r.source?`Fonte: <a href="${esc(r.source)}" target="_blank" rel="noopener">ver no Blogspot</a>`:"";
+      modal.showModal();
+      history.replaceState({},"","#"+slug);
+    }
+    el('#closeModal').onclick = ()=>{modal.close();history.replaceState({}, "", "#");};
+
+    // Abrir via fragmento #slug
+    window.addEventListener('hashchange',()=>{
+      const slug=location.hash.slice(1);
+      if(slug) openModal(slug);
+    });
+
+    // ========= Importador simples =========
+    el('#importBtn').onclick = ()=>{
+      const lines = el('#importBox').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+      if(!lines.length){alert('Cole links ou texto das suas receitas.');return;}
+      lines.forEach(raw=>{
+        if(/^https?:\/\//i.test(raw)){
+          const titleGuess = raw.split('/').filter(Boolean).pop().replace(/[-_]/g,' ');
+          recipes.push({
+            title: titleGuess.charAt(0).toUpperCase()+titleGuess.slice(1),
+            slug: slugify(titleGuess),
+            image: "",
+            prep: 10,cook:20,serves:2,
+            tags:["importado"],
+            ingredients:[],steps:[],source: raw
+          });
+        } else {
+          const title = raw.split('\n')[0].slice(0,60) || 'Receita';
+          const ings = raw.match(/(?:(?:\d+[\/\.,]?\d*\s*)?(?:g|kg|ml|l|c\.?\s*sopa|c\.?\s*chá)?\s*[\wÀ-ú\- ]+)/g) || [];
+          const steps = raw.split(/\d+\.|\n/).map(s=>s.trim()).filter(s=>s.length>8);
+          recipes.push({title, slug: slugify(title), image:"", prep:10,cook:20,serves:2, tags:["importado"], ingredients:[...new Set(ings)].slice(0,12), steps:steps.slice(0,8), source:"Texto colado"});
+        }
+      });
+      el('#importBox').value = '';
+      renderTags();
+      filterAndRender();
+      alert('Receitas adicionadas. Edite-as no array "recipes" mais tarde para refinar.');
+    };
+
+    // Exemplos
+    el('#sampleBtn').onclick = ()=>{
+      el('#importBox').value = `https://tascadotimarquins.blogspot.com/2012/11/bolo-de-chocolate-timarquins.html\nhttps://tascadotimarquins.blogspot.com/2012/11/lasanha-timarquins.html`;
+    };
+
+    // Pesquisa e filtro
+    el('#q').addEventListener('input',e=>{state.q=e.target.value;filterAndRender()});
+    el('#clearBtn').onclick=()=>{state.q='';el('#q').value='';state.tag=null;renderTags();filterAndRender()};
+
+    // Export JSON
+    el('#exportBtn').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(recipes,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href=url;a.download='receitas.json';a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    // Ajuda
+    el('#howLink').onclick=(e)=>{
+      e.preventDefault();
+      alert(`Como publicar grátis no GitHub Pages:\n\n1) Crie uma conta GitHub e um repositório chamado username.github.io\n2) Clique em Add file → Upload files e envie este ficheiro index.html\n3) Aceda a https://username.github.io para ver o site online.`);
+    }
+
+    // ===== Categorias (a partir das tags) =====
+    function groupByCategory(){
+      const cats = {};
+      recipes.forEach(r=>{
+        r.tags.forEach(t=>{
+          if(!cats[t]) cats[t]=[];
+          cats[t].push(r);
+        });
+      });
+      return cats;
+    }
+    function renderCategories(){
+      const cats = groupByCategory();
+      const keys = Object.keys(cats).sort();
+      const links = keys.map(k=>`<button class="tag" data-cat="${esc(k)}">${esc(k)} (${cats[k].length})</button>`).join("");
+      el("#catLinks").innerHTML = links;
+      el("#catResults").innerHTML = "";
+      el("#catLinks").querySelectorAll(".tag").forEach(b=>{
+        b.onclick = ()=>{
+          el("#catLinks").querySelectorAll(".tag").forEach(x=>x.classList.remove("active"));
+          b.classList.add("active");
+          el("#catResults").innerHTML = cats[b.dataset.cat].map(card).join("");
+          el("#catResults").querySelectorAll('.open').forEach(a=>a.onclick=e=>{e.preventDefault();openModal(a.dataset.slug)});
+        };
+      });
+    }
+
+    // Boot
+    el('#year').textContent = new Date().getFullYear();
+    renderTags();
+    filterAndRender();
+    if(location.hash.slice(1)) openModal(location.hash.slice(1));
+  </script>
+</body>
+</html>
